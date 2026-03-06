@@ -1,156 +1,103 @@
-import fs from "fs";
-
-import Book from "../models/BookModel.js";
+import BookModel from "../models/BookModel.js";
 import HttpError from "../middleware/HttpError.js";
 
-const getAllBooks = async (req, res, next) => {
+const createBook = async (req, res, next) => {
   try {
-    const books = await Book.find().sort({ createdAt: -1 });
 
-    res.render("books", { books });
+    const book = new BookModel(req.body);
+
+    await book.save();
+
+    res.status(201).json({
+      message: "Book created successfully",
+      book,
+    });
 
   } catch (error) {
     next(new HttpError(error.message, 500));
   }
 };
 
-const getAddBook = (req, res) => {
-  res.render("addBook");
+const allBooks = async (req, res, next) => {
+  try {
+
+    const books = await BookModel.find();
+
+    res.status(200).json({
+      message: "Books fetched successfully",
+      books,
+    });
+
+  } catch (error) {
+    next(new HttpError(error.message, 500));
+  }
 };
 
-const getEditBook = async (req, res, next) => {
+const bookById = async (req, res, next) => {
   try {
-    const book = await Book.findById(req.params.id);
+
+    const book = await BookModel.findById(req.params.id);
+
     if (!book) {
       return next(new HttpError("Book not found", 404));
     }
-    res.render("editBook", { book });
-  } catch (err) {
-    next(new HttpError("Invalid Book ID", 400));
-  }
-};
 
-
-
-
-const addBook = async (req, res, next) => {
-  try {
-    const { title, author, description, price } = req.body;
-
-    const coverImage = req.files?.coverImage?.[0]?.path;
-
-    const galleryImages =
-      req.files?.galleryImages?.map((file) => file.path) || [];
-
-    const newBook = new Book({
-      title,
-      author,
-      description,
-      price,
-      coverImage,
-      galleryImages,
+    res.status(200).json({
+      message: "Book found",
+      book,
     });
 
-    await newBook.save();
-
-    res.redirect("/books");
-
   } catch (error) {
-    next(new HttpError(error.message, 500));
+    next(new HttpError("Invalid book ID", 400));
   }
 };
-
-
 
 
 const updateBook = async (req, res, next) => {
   try {
-    const { title, author, description, price } = req.body;
 
-    const book = await Book.findById(req.params.id);
+    const book = await BookModel.findByIdAndUpdate(
+      req.params.id,
+      req.body,
+      { new: true }
+    );
 
     if (!book) {
       return next(new HttpError("Book not found", 404));
     }
 
-    const newCoverImage = req.files?.coverImage?.[0]?.path;
-
-    if (newCoverImage) {
-      if (book.coverImage && fs.existsSync(book.coverImage)) {
-        fs.unlinkSync(book.coverImage);
-      }
-      book.coverImage = newCoverImage;
-    }
-
-    const newGalleryImages =
-      req.files?.galleryImages?.map((file) => file.path);
-
-    if (newGalleryImages && newGalleryImages.length > 0) {
-
-      if (book.galleryImages?.length) {
-        book.galleryImages.forEach((file) => {
-          if (fs.existsSync(file)) {
-            fs.unlinkSync(file);
-          }
-        });
-      }
-
-      book.galleryImages = newGalleryImages;
-    }
-
-    book.title = title;
-    book.author = author;
-    book.description = description;
-    book.price = price;
-
-    await book.save();
-
-    res.redirect("/books");
+    res.status(200).json({
+      message: "Book updated successfully",
+      book,
+    });
 
   } catch (error) {
-    next(new HttpError("Invalid Book ID", 400));
+    next(new HttpError(error.message, 500));
   }
 };
-
-
-
 
 const deleteBook = async (req, res, next) => {
   try {
-    const book = await Book.findById(req.params.id);
+
+    const book = await BookModel.findByIdAndDelete(req.params.id);
 
     if (!book) {
       return next(new HttpError("Book not found", 404));
     }
 
-
-    if (book.coverImage && fs.existsSync(book.coverImage)) {
-      fs.unlinkSync(book.coverImage);
-    }
-
-    if (book.galleryImages?.length) {
-      book.galleryImages.forEach((file) => {
-        if (fs.existsSync(file)) {
-          fs.unlinkSync(file);
-        }
-      });
-    }
-
-    await book.deleteOne();
-
-    res.redirect("/books");
+    res.status(200).json({
+      message: "Book deleted successfully",
+    });
 
   } catch (error) {
-    next(new HttpError("Invalid Book ID", 400));
+    next(new HttpError(error.message, 500));
   }
 };
 
-
 export default {
-  getAllBooks,
-  getAddBook,
-  getEditBook,
-  addBook,
+  createBook,
+  allBooks,
+  bookById,
   updateBook,
   deleteBook,
 };

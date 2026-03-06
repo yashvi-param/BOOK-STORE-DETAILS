@@ -1,21 +1,21 @@
-import mongoose from "mongoose";
+import mongoose from 'mongoose';
 
-const connectDb = async () => {
+async function connectDB() {
+
   try {
-    const uri = process.env.MONGO_URI;
 
-    if (!uri) {
-      throw new Error("MONGO_URI environment variable is not set");
-    }
+    const connect = await mongoose.connect(process.env.MONGO_URI);
 
-    const conn = await mongoose.connect(uri);
-    console.log("✅ MongoDB Connected");
-    return conn;
+    console.log ("MongoDB Connected");
+
+    return connect;
 
   } catch (error) {
-    console.error("❌ MongoDB connection failed:", error.message);
-    return null;
-  }
-};
 
-export default connectDb;
+    throw new Error("mongoDB connection failed" + error.message);
+
+  }
+
+}
+
+export default connectDB;

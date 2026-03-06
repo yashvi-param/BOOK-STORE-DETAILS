@@ -1,56 +1,48 @@
 import express from "express";
 import dotenv from "dotenv";
-import path from "path";
-
+import connectDB from "./config/db.js";
 import HttpError from "./middleware/HttpError.js";
 import bookRoutes from "./routes/bookRoutes.js";
-import connectDb from "./config/db.js";
 
 dotenv.config();
 
 const app = express();
 
-const port = process.env.PORT || 3000;
-
+app.use(express.json());
 
 app.use("/books", bookRoutes);
 
-
-app.get("/", (req, res) => res.redirect("/books"));
+app.get("/", (req, res) => {
+  res.status(200).json({
+    message: "📚 Welcome to Book Store Management System",
+  });
+});
 
 
 app.use((req, res, next) => {
-
   next(new HttpError("Route not found", 404));
-
 });
 
 app.use((error, req, res, next) => {
-
   res.status(error.statusCode || 500).json({
     message: error.message || "Internal Server Error",
   });
-  
 });
 
+const port = process.env.PORT || 5000;
 
-const startServer = async () => {
+async function startServer() {
   try {
-    const connect = await connectDb();
-
-    if (!connect) {
-      throw new Error("Failed to connect to the database");
-    }
-
-    console.log("✅ Database connected");
+    await connectDB();
 
     app.listen(port, () => {
-      console.log(`🚀 Server running at http://localhost:${port}`);
+      console.log(`🚀 Server running on port ${port}`);
     });
+
   } catch (error) {
-    console.error("❌ Error:", error.message);
+    console.log("Failed to start server:", error.message);
     process.exit(1);
   }
-};
+}
 
 startServer();

@@ -2,36 +2,42 @@ import mongoose from "mongoose";
 
 const bookSchema = new mongoose.Schema(
   {
-    title: { 
-      type: String, 
-      required: true 
+    title: {
+      type: String,
+      required: true,
+      trim: true,
     },
 
-    author: { 
-      type: String 
+    author: {
+      type: String,
+      required: true,
+      trim: true,
     },
 
-    description: { 
-      type: String 
+    price: {
+      type: Number,
+      required: true,
     },
 
-    price: { 
-      type: Number 
+    category: {
+      type: String,
+      required: true,
     },
 
-
-    coverImage: { 
-      type: String 
+    stock: {
+      type: Number,
+      required: true,
     },
 
-  
-    galleryImages: [
-      {
-        type: String,
-      }
-    ],
+    publishedYear: {
+      type: Number,
+    },
+
+    isAvailable: {
+      type: Boolean,
+      default: true,
+    },
   },
-  
   { timestamps: true }
 );
 
